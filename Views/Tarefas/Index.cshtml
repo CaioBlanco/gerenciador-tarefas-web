@@ -1,0 +1,416 @@
+@* Views/Tarefas/Index.cshtml
+   A View é o HTML que o usuário vê. O @ permite misturar C# com HTML.
+   O modelo passado pelo Controller é a lista de tarefas.
+*@
+
+@model List<GerenciadorTarefasWeb.Models.Tarefa>
+
+@{
+    ViewData["Title"] = "Gerenciador de Tarefas";
+}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarefas</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0f0f0f;
+            --surface: #1a1a1a;
+            --surface2: #242424;
+            --border: #2e2e2e;
+            --accent: #d4f577;
+            --accent2: #a8e063;
+            --text: #f0f0f0;
+            --text-muted: #888;
+            --danger: #ff6b6b;
+            --success: #69db7c;
+            --radius: 16px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* Fundo com textura sutil */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(212, 245, 119, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(105, 219, 124, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        /* ── Header ── */
+        header {
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.8rem;
+            color: var(--text);
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ── Stats ── */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+
+        .stat:hover { border-color: var(--accent); }
+
+        .stat-num {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            color: var(--accent);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* ── Formulário ── */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 32px;
+        }
+
+        .form-card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        input[type="text"]::placeholder { color: var(--text-muted); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0f0f0f;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent2);
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 7px 14px;
+            font-size: 0.82rem;
+            border-radius: 8px;
+        }
+
+        .btn-success {
+            background: rgba(105, 219, 124, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(105, 219, 124, 0.2);
+        }
+
+        .btn-success:hover {
+            background: rgba(105, 219, 124, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(255, 107, 107, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        /* ── Lista de tarefas ── */
+        .tarefas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .tarefas-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .badge {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .tarefa-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s;
+            animation: slideIn 0.3s ease;
+        }
+
+        @@keyframes slideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .tarefa-card:hover {
+            border-color: #3e3e3e;
+            transform: translateX(4px);
+        }
+
+        .tarefa-card.concluida {
+            opacity: 0.5;
+            border-style: dashed;
+        }
+
+        .tarefa-card.concluida .tarefa-titulo {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .tarefa-info { flex: 1; }
+
+        .tarefa-titulo {
+            font-weight: 500;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .tarefa-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .tarefa-meta {
+            font-size: 0.75rem;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        .tarefa-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* ── Status badge ── */
+        .status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status.pendente { background: var(--accent); box-shadow: 0 0 8px rgba(212,245,119,0.4); }
+        .status.concluida { background: #3e3e3e; }
+
+        /* ── Empty state ── */
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+        .empty p { font-size: 0.95rem; }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            color: #444;
+            font-size: 0.82rem;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Header -->
+        <header>
+            <h1>Minhas <span>Tarefas</span></h1>
+            <p>Organize seu dia com simplicidade.</p>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat">
+                <span class="stat-num">@ViewBag.Total</span>
+                <span class="stat-label">Total</span>
+            </div>
+            <div class="stat">
+                <span class="stat-num">@ViewBag.Pendentes</span>
+                <span class="stat-label">Pendentes</span>
+            </div>
+            <div class="stat">
+                <span class="stat-num">@ViewBag.Concluidas</span>
+                <span class="stat-label">Concluídas</span>
+            </div>
+        </div>
+
+        <!-- Formulário -->
+        <div class="form-card">
+            <h2>Nova Tarefa</h2>
+            <form method="post" action="/tarefas/adicionar">
+                <div class="form-row">
+                    <input type="text" name="titulo" placeholder="Título da tarefa..." required />
+                    <input type="text" name="descricao" placeholder="Descrição (opcional)" />
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    + Adicionar Tarefa
+                </button>
+            </form>
+        </div>
+
+        <!-- Lista -->
+        <div class="tarefas-header">
+            <h2>Lista</h2>
+            <span class="badge">@Model.Count tarefa(s)</span>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty">
+                <div class="empty-icon">✦</div>
+                <p>Nenhuma tarefa ainda.<br>Adicione uma acima!</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var tarefa in Model.OrderBy(t => t.Concluida))
+            {
+                <div class="tarefa-card @(tarefa.Concluida ? "concluida" : "")">
+                    <div class="status @(tarefa.Concluida ? "concluida" : "pendente")"></div>
+
+                    <div class="tarefa-info">
+                        <div class="tarefa-titulo">@tarefa.Titulo</div>
+                        @if (!string.IsNullOrEmpty(tarefa.Descricao))
+                        {
+                            <div class="tarefa-desc">@tarefa.Descricao</div>
+                        }
+                        <div class="tarefa-meta">@tarefa.DataCriacao.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+
+                    <div class="tarefa-actions">
+                        @if (!tarefa.Concluida)
+                        {
+                            <form method="post" action="/tarefas/concluir/@tarefa.Id">
+                                <button type="submit" class="btn btn-sm btn-success">✓ Concluir</button>
+                            </form>
+                        }
+                        <form method="post" action="/tarefas/remover/@tarefa.Id">
+                            <button type="submit" class="btn btn-sm btn-danger">✕</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        }
+
+        <footer>
+            Feito por <a href="https://github.com/CaioBlanco">Caio Blanco</a> ·
+            <a href="https://www.linkedin.com/in/caio-blanco-501267253/">LinkedIn</a>
+        </footer>
+
+    </div>
+</body>
+</html>
